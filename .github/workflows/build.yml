@@ -30,7 +30,10 @@ jobs:
       - name: Cross-Compile libusb & libimobiledevice for Android arm64
         run: |
           export NDK=$ANDROID_HOME/ndk/26.1.10909125
+          export ANDROID_NDK_ROOT=$NDK
+          export ANDROID_NDK_HOME=$NDK
           export TOOLCHAIN=$NDK/toolchains/llvm/prebuilt/linux-x86_64
+          export PATH=$TOOLCHAIN/bin:$PATH
           export TARGET=aarch64-linux-android
           export API=24
           export AR=$TOOLCHAIN/bin/llvm-ar
@@ -45,9 +48,9 @@ jobs:
 
           git clone --depth 1 -b openssl-3.1.4 $GH/openssl/openssl.git
           cd openssl
-          PATH=$TOOLCHAIN/bin:$PATH ./Configure android-arm64 -D__ANDROID_API__=$API --prefix=$PREFIX no-shared no-tests
-          PATH=$TOOLCHAIN/bin:$PATH make -j$(nproc)
-          PATH=$TOOLCHAIN/bin:$PATH make install_sw
+          ./Configure android-arm64 -D__ANDROID_API__=$API --prefix=$PREFIX no-shared no-tests
+          make -j$(nproc)
+          make install_sw
           cd ..
 
           git clone --depth 1 $GH/libusb/libusb.git
